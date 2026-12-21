@@ -123,6 +123,7 @@ void            wakeup(void*);
 void            yield(void);
 int             getnumproc(int);
 int 		getprocinfo(int, struct procinfo*);
+int 		setpriority(int, int);
 
 // swtch.S
 void            swtch(struct context**, struct context*);

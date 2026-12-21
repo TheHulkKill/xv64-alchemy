@@ -89,6 +89,8 @@ allocproc(void)
 found:
   p->state = EMBRYO;
   p->pid = nextpid++;
+  
+  p->priority = 10;
 
   release(&ptable.lock);
 
@@ -199,6 +201,9 @@ fork(void)
   }
   np->sz = curproc->sz;
   np->parent = curproc;
+  
+  np->priority = curproc->priority;
+  
   *np->tf = *curproc->tf;
 
   // Clear %eax so that fork returns 0 in the child.
@@ -573,9 +578,32 @@ getprocinfo(int pid, struct procinfo *pi)
       tmp.ppid = p->parent ? p->parent->pid : 0;
       tmp.state = p->state;
       tmp.sz = p->sz;
+      
+      tmp.priority = p->priority;
+      
       safestrcpy(tmp.name, p->name, sizeof(tmp.name));
       release(&ptable.lock);
       memmove(pi, &tmp, sizeof(tmp));
+      return 0;
+    }
+  }
+  release(&ptable.lock);
+  return -1;
+}
+
+
+int
+setpriority(int pid, int prio)
+{
+  struct proc *p;
+
+  if(prio < 0 || prio > 20)
+    return -1;
+  acquire(&ptable.lock);
+  for(p = ptable.proc; p < &ptable.proc[NPROC]; p++){
+    if(p->state != UNUSED && p->pid == pid){
+      p->priority = prio;
+      release(&ptable.lock);
       return 0;
     }
   }

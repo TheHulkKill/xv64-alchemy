@@ -20,6 +20,7 @@ main(int argc, char *argv[])
   printf(1, "ppid:  %d\n", pi.ppid);
   printf(1, "state: %s\n", states[pi.state]);
   printf(1, "size:  %d bytes\n", pi.sz);
+  printf(1, "prio:  %d\n", pi.priority);
   printf(1, "name:  %s\n", pi.name);
   exit();
 }

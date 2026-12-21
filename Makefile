@@ -184,7 +184,8 @@ UPROGS=\
 	_numproc\
 	_pinfo\
 	_lifetest\
-
+	_setprio\
+	
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)
 
