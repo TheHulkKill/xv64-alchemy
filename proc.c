@@ -16,6 +16,9 @@ struct {
 static struct proc *initproc;
 
 int nextpid = 1;
+
+static uint dispatches;
+
 extern void forkret(void);
 extern void trapret(void);
 
@@ -91,6 +94,8 @@ found:
   p->pid = nextpid++;
   
   p->priority = 10;
+  
+  p->lastrun = 0;
 
   release(&ptable.lock);
 
@@ -335,19 +340,30 @@ wait(void)
 void
 scheduler(void)
 {
-  struct proc *p;
+  struct proc *p, *best;
   struct cpu *c = mycpu();
   c->proc = 0;
-  
+
   for(;;){
     // Enable interrupts on this processor.
     sti();
 
-    // Loop over process table looking for process to run.
     acquire(&ptable.lock);
+
+    // Pick the RUNNABLE process with the lowest priority number.
+    // Ties go to whichever ran least recently, so equals take turns.
+    best = 0;
     for(p = ptable.proc; p < &ptable.proc[NPROC]; p++){
       if(p->state != RUNNABLE)
         continue;
+      if(best == 0 || p->priority < best->priority ||
+         (p->priority == best->priority && p->lastrun < best->lastrun))
+        best = p;
+    }
+
+    if(best != 0){
+      p = best;
+      p->lastrun = ++dispatches;
 
       // Switch to chosen process.  It is the process's job
       // to release ptable.lock and then reacquire it
@@ -364,10 +380,8 @@ scheduler(void)
       c->proc = 0;
     }
     release(&ptable.lock);
-
   }
 }
-
 // Enter scheduler.  Must hold only ptable.lock
 // and have changed proc->state. Saves and restores
 // intena because intena is a property of this

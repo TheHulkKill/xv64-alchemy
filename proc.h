@@ -50,6 +50,7 @@ struct proc {
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
   int priority;                // Scheduling priority (0 = highest, 20 = lowest)
+  uint lastrun;                // Dispatch counter when this process last ran
 };
 
 // Process memory is laid out contiguously, low addresses first:
