@@ -183,6 +183,7 @@ UPROGS=\
 	_zombie\
 	_numproc\
 	_pinfo\
+	_lifetest\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)

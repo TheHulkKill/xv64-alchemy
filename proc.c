@@ -219,6 +219,8 @@ fork(void)
 
   release(&ptable.lock);
 
+  cprintf("[fork] pid %d (%s) created child pid %d\n", curproc->pid, curproc->name, pid);
+
   return pid;
 }
 
@@ -247,6 +249,8 @@ exit(void)
   iput(curproc->cwd);
   end_op();
   curproc->cwd = 0;
+
+  cprintf("[exit] pid %d (%s) exiting\n", curproc->pid, curproc->name);
 
   acquire(&ptable.lock);
 
@@ -297,6 +301,9 @@ wait(void)
         p->killed = 0;
         p->state = UNUSED;
         release(&ptable.lock);
+        
+        cprintf("[wait] pid %d reaped child pid %d\n", curproc->pid, pid);
+        
         return pid;
       }
     }
