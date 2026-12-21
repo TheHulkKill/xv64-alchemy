@@ -182,6 +182,7 @@ UPROGS=\
 	_wc\
 	_zombie\
 	_numproc\
+	_pinfo\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)

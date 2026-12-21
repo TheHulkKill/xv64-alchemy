@@ -6,6 +6,7 @@
 #include "x86.h"
 #include "proc.h"
 #include "spinlock.h"
+#include "procinfo.h"
 
 struct {
   struct spinlock lock;
@@ -549,4 +550,28 @@ getnumproc(int state)
   }
   release(&ptable.lock);
   return n;
+}
+
+
+int
+getprocinfo(int pid, struct procinfo *pi)
+{
+  struct proc *p;
+  struct procinfo tmp;
+
+  acquire(&ptable.lock);
+  for(p = ptable.proc; p < &ptable.proc[NPROC]; p++){
+    if(p->state != UNUSED && p->pid == pid){
+      tmp.pid = p->pid;
+      tmp.ppid = p->parent ? p->parent->pid : 0;
+      tmp.state = p->state;
+      tmp.sz = p->sz;
+      safestrcpy(tmp.name, p->name, sizeof(tmp.name));
+      release(&ptable.lock);
+      memmove(pi, &tmp, sizeof(tmp));
+      return 0;
+    }
+  }
+  release(&ptable.lock);
+  return -1;
 }

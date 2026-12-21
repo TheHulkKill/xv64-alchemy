@@ -6,6 +6,7 @@
 #include "memlayout.h"
 #include "mmu.h"
 #include "proc.h"
+#include "procinfo.h"
 
 int
 sys_fork(void)
@@ -99,4 +100,17 @@ sys_getnumproc(void)
   if(argint(0, &state) < 0)
     return -1;
   return getnumproc(state);
+}
+
+int
+sys_getprocinfo(void)
+{
+  int pid;
+  struct procinfo *pi;
+
+  if(argint(0, &pid) < 0)
+    return -1;
+  if(argptr(1, (char**)&pi, sizeof(*pi)) < 0)
+    return -1;
+  return getprocinfo(pid, pi);
 }

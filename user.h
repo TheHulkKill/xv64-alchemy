@@ -24,6 +24,8 @@ char* sbrk(int);
 int sleep(int);
 int uptime(void);
 int getnumproc(int);
+struct procinfo;
+int getprocinfo(int, struct procinfo*);
 
 // ulib.c
 int stat(const char*, struct stat*);
