@@ -89,3 +89,14 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+
+int
+sys_getnumproc(void)
+{
+  int state;
+
+  if(argint(0, &state) < 0)
+    return -1;
+  return getnumproc(state);
+}

@@ -532,3 +532,21 @@ procdump(void)
     cprintf("\n");
   }
 }
+
+int
+getnumproc(int state)
+{
+  struct proc *p;
+  int n = 0;
+
+  acquire(&ptable.lock);
+  for(p = ptable.proc; p < &ptable.proc[NPROC]; p++){
+    if(state < 0){
+      if(p->state != UNUSED)
+        n++;
+    } else if(p->state == state)
+      n++;
+  }
+  release(&ptable.lock);
+  return n;
+}
