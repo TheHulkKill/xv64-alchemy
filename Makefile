@@ -189,6 +189,7 @@ UPROGS=\
 	_forkbomb\
 	_guard\
 	_forkbomb2\
+	_sysinfo\
 		
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)

@@ -94,3 +94,17 @@ kalloc(void)
   return (char*)r;
 }
 
+
+// Free physical memory in KB. Each free page is 4 KB.
+int
+getfreemem(void)
+{
+  struct run *r;
+  int pages = 0;
+
+  acquire(&kmem.lock);
+  for(r = kmem.freelist; r; r = r->next)
+    pages++;
+  release(&kmem.lock);
+  return pages * (PGSIZE / 1024);
+}

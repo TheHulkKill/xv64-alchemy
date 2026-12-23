@@ -706,3 +706,47 @@ setpriority(int pid, int prio)
   release(&ptable.lock);
   return -1;
 }
+
+// Pid of the calling process's parent.
+int
+getppid(void)
+{
+  struct proc *me = myproc();
+  int ppid = 0;
+
+  acquire(&ptable.lock);
+  if(me->parent)
+    ppid = me->parent->pid;
+  release(&ptable.lock);
+  return ppid;
+}
+
+// Priority of any process, or -1 if there's no such pid.
+int
+getpriority(int pid)
+{
+  struct proc *p;
+  int prio = -1;
+
+  acquire(&ptable.lock);
+  for(p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+    if(p->state != UNUSED && p->pid == pid)
+      prio = p->priority;
+  release(&ptable.lock);
+  return prio;
+}
+
+// Job number the fork bomb guard uses, or -1 if there's no such pid.
+int
+getjob(int pid)
+{
+  struct proc *p;
+  int job = -1;
+
+  acquire(&ptable.lock);
+  for(p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+    if(p->state != UNUSED && p->pid == pid)
+      job = p->job;
+  release(&ptable.lock);
+  return job;
+}

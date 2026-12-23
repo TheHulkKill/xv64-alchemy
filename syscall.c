@@ -107,6 +107,10 @@ extern int sys_getnumproc(void);
 extern int sys_getprocinfo(void);
 extern int sys_setpriority(void);
 extern int sys_setguard(void);
+extern int sys_getppid(void);
+extern int sys_getpriority(void);
+extern int sys_getjob(void);
+extern int sys_getfreemem(void);
 
 static int (*syscalls[])(void) = {
 [SYS_fork]    sys_fork,
@@ -134,6 +138,10 @@ static int (*syscalls[])(void) = {
 [SYS_getprocinfo] sys_getprocinfo,
 [SYS_setpriority] sys_setpriority,
 [SYS_setguard] sys_setguard,
+[SYS_getppid] sys_getppid,
+[SYS_getpriority] sys_getpriority,
+[SYS_getjob] sys_getjob,
+[SYS_getfreemem] sys_getfreemem,
 };
 
 void
@@ -160,4 +168,36 @@ sys_setguard(void)
   if(argint(0, &on) < 0)
     return -1;
   return setguard(on);
+}
+
+int
+sys_getppid(void)
+{
+  return getppid();
+}
+
+int
+sys_getpriority(void)
+{
+  int pid;
+
+  if(argint(0, &pid) < 0)
+    return -1;
+  return getpriority(pid);
+}
+
+int
+sys_getjob(void)
+{
+  int pid;
+
+  if(argint(0, &pid) < 0)
+    return -1;
+  return getjob(pid);
+}
+
+int
+sys_getfreemem(void)
+{
+  return getfreemem();
 }

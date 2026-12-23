@@ -125,6 +125,10 @@ int             getnumproc(int);
 int 		getprocinfo(int, struct procinfo*);
 int 		setpriority(int, int);
 int		setguard(int);
+int 		getppid(void);
+int 		getpriority(int);
+int 		getjob(int);
+int 		getfreemem(void);
 
 // swtch.S
 void            swtch(struct context**, struct context*);

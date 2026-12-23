@@ -28,6 +28,10 @@ struct procinfo;
 int getprocinfo(int, struct procinfo*);
 int setpriority(int, int);
 int setguard(int);
+int getppid(void);
+int getpriority(int);
+int getjob(int);
+int getfreemem(void);
 
 // ulib.c
 int stat(const char*, struct stat*);

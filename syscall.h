@@ -24,3 +24,7 @@
 #define SYS_getprocinfo 23
 #define SYS_setpriority 24
 #define SYS_setguard 25
+#define SYS_getppid 26
+#define SYS_getpriority 27
+#define SYS_getjob 28
+#define SYS_getfreemem 29
