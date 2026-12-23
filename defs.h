@@ -124,6 +124,7 @@ void            yield(void);
 int             getnumproc(int);
 int 		getprocinfo(int, struct procinfo*);
 int 		setpriority(int, int);
+int		setguard(int);
 
 // swtch.S
 void            swtch(struct context**, struct context*);

@@ -19,6 +19,46 @@ int nextpid = 1;
 
 static uint dispatches;
 
+static int guardon = 1;        // fork bomb guard: 1 = on, 0 = off
+static int bombs = 0;          // how many bombs it has stopped
+
+int
+setguard(int on)
+{
+  guardon = on;
+  return bombs;
+}
+
+// Count the processes in this job. Too many means fork bomb: kill them all.
+static int
+bombcheck(int job)
+{
+  struct proc *p;
+  int n = 0;
+
+  acquire(&ptable.lock);
+  for(p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+    if(p->state != UNUSED && p->job == job && !p->killed)
+      n++;
+
+  if(n < MAXJOB){
+    release(&ptable.lock);
+    return 0;
+  }
+
+  for(p = ptable.proc; p < &ptable.proc[NPROC]; p++){
+    if(p->state != UNUSED && p->job == job){
+      p->killed = 1;
+      if(p->state == SLEEPING)
+        p->state = RUNNABLE;
+    }
+  }
+  bombs++;
+  release(&ptable.lock);
+  cprintf("[guard] job %d hit %d processes: fork bomb, killing all of them\n", job, n);
+  return 1;
+}
+
 extern void forkret(void);
 extern void trapret(void);
 
@@ -191,7 +231,10 @@ fork(void)
   int i, pid;
   struct proc *np;
   struct proc *curproc = myproc();
-
+  
+  if(guardon && curproc->job != 0 && bombcheck(curproc->job)){
+    return -1;
+  }
   // Allocate process.
   if((np = allocproc()) == 0){
     return -1;
@@ -208,6 +251,13 @@ fork(void)
   np->parent = curproc;
   
   np->priority = curproc->priority;
+
+  if(curproc == initproc)
+    np->job = 0;               // the shell itself is never a suspect
+  else if(curproc->job == 0)
+    np->job = np->pid;         // shell started a new command: new job
+  else
+    np->job = curproc->job;    // same command, same job
   
   *np->tf = *curproc->tf;
 
@@ -224,6 +274,8 @@ fork(void)
   pid = np->pid;
 
   acquire(&ptable.lock);
+
+  np->killed = curproc->killed;   // parent killed mid-fork? so is the child
 
   np->state = RUNNABLE;
 

@@ -23,3 +23,4 @@
 #define SYS_getnumproc 22
 #define SYS_getprocinfo 23
 #define SYS_setpriority 24
+#define SYS_setguard 25

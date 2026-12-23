@@ -106,6 +106,7 @@ extern int sys_uptime(void);
 extern int sys_getnumproc(void);
 extern int sys_getprocinfo(void);
 extern int sys_setpriority(void);
+extern int sys_setguard(void);
 
 static int (*syscalls[])(void) = {
 [SYS_fork]    sys_fork,
@@ -132,6 +133,7 @@ static int (*syscalls[])(void) = {
 [SYS_getnumproc] sys_getnumproc,
 [SYS_getprocinfo] sys_getprocinfo,
 [SYS_setpriority] sys_setpriority,
+[SYS_setguard] sys_setguard,
 };
 
 void
@@ -148,4 +150,14 @@ syscall(void)
             curproc->pid, curproc->name, num);
     curproc->tf->eax = -1;
   }
+}
+
+int
+sys_setguard(void)
+{
+  int on;
+
+  if(argint(0, &on) < 0)
+    return -1;
+  return setguard(on);
 }

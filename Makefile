@@ -186,6 +186,8 @@ UPROGS=\
 	_lifetest\
 	_setprio\
 	_schedtest\
+	_forkbomb\
+	_guard\
 		
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)

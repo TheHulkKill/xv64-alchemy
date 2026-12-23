@@ -27,6 +27,7 @@ int getnumproc(int);
 struct procinfo;
 int getprocinfo(int, struct procinfo*);
 int setpriority(int, int);
+int setguard(int);
 
 // ulib.c
 int stat(const char*, struct stat*);
