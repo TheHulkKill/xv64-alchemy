@@ -7,6 +7,20 @@
 #include "x86.h"
 #include "elf.h"
 
+// Fingerprint a program from its contents, so a new name doesn't fool us.
+static uint
+fingerprint(struct inode *ip)
+{
+  uchar buf[128];
+  uint off, h = 0;
+  int i, n;
+
+  for(off = 0; (n = readi(ip, (char*)buf, off, sizeof(buf))) > 0; off += n)
+    for(i = 0; i < n; i++)
+      h = h * 31 + buf[i];
+  return h;
+}
+
 int
 exec(char *path, char **argv)
 {
@@ -18,6 +32,8 @@ exec(char *path, char **argv)
   struct proghdr ph;
   pde_t *pgdir, *oldpgdir;
   struct proc *curproc = myproc();
+  
+  uint prog;
 
   begin_op();
 
@@ -27,6 +43,9 @@ exec(char *path, char **argv)
     return -1;
   }
   ilock(ip);
+  
+  prog = fingerprint(ip);
+    
   pgdir = 0;
 
   // Check ELF header
@@ -97,6 +116,9 @@ exec(char *path, char **argv)
   oldpgdir = curproc->pgdir;
   curproc->pgdir = pgdir;
   curproc->sz = sz;
+  
+  curproc->prog = prog;
+  
   curproc->tf->eip = elf.entry;  // main
   curproc->tf->esp = sp;
   switchuvm(curproc);

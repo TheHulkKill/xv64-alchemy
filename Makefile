@@ -188,6 +188,7 @@ UPROGS=\
 	_schedtest\
 	_forkbomb\
 	_guard\
+	_forkbomb2\
 		
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)

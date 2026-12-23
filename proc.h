@@ -52,6 +52,7 @@ struct proc {
   int priority;                // Scheduling priority (0 = highest, 20 = lowest)
   uint lastrun;                // Dispatch counter when this process last ran
   int job;                     // Which shell command this process belongs to
+  uint prog;                   // Fingerprint of the program it is running
 };
 
 // Process memory is laid out contiguously, low addresses first:

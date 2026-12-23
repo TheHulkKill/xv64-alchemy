@@ -20,28 +20,51 @@ int nextpid = 1;
 static uint dispatches;
 
 static int guardon = 1;        // fork bomb guard: 1 = on, 0 = off
-static int bombs = 0;          // how many bombs it has stopped
+static int bombs = 0;          // how many attacks it has stopped
+static uint known[16];         // fingerprints of programs that attacked before
+static int nknown = 0;
 
+// Turn the guard on or off. Turning it off also wipes its memory.
 int
 setguard(int on)
 {
   guardon = on;
+  if(!on)
+    nknown = 0;
   return bombs;
 }
 
-// Count the processes in this job. Too many means fork bomb: kill them all.
+// Has this program attacked us before?
+static int
+recognise(uint prog)
+{
+  int i;
+
+  for(i = 0; i < nknown; i++)
+    if(known[i] == prog)
+      return 1;
+  return 0;
+}
+
+// Runs on every fork. If this job is a fork bomb, kill all of it and remember it.
 static int
 bombcheck(int job)
 {
-  struct proc *p;
-  int n = 0;
+  struct proc *p, *me = myproc();
+  int n = 0, seen;
 
   acquire(&ptable.lock);
+  if(me->killed){              // already caught
+    release(&ptable.lock);
+    return 1;
+  }
   for(p = ptable.proc; p < &ptable.proc[NPROC]; p++)
-    if(p->state != UNUSED && p->job == job && !p->killed)
+    if(p->state != UNUSED && p->job == job)
       n++;
 
-  if(n < MAXJOB){
+  // New programs get MAXJOB processes. Known attackers get none.
+  seen = recognise(me->prog);
+  if(n < MAXJOB && !seen){
     release(&ptable.lock);
     return 0;
   }
@@ -53,9 +76,15 @@ bombcheck(int job)
         p->state = RUNNABLE;
     }
   }
+  if(!seen && nknown < 16)
+    known[nknown++] = me->prog;
   bombs++;
   release(&ptable.lock);
-  cprintf("[guard] job %d hit %d processes: fork bomb, killing all of them\n", job, n);
+
+  if(seen)
+    cprintf("[guard] %s RECOGNISED: killed before it could copy itself\n", me->name);
+  else
+    cprintf("[guard] %s hit %d processes: killed all, will remember it\n", me->name, n);
   return 1;
 }
 
@@ -258,6 +287,7 @@ fork(void)
     np->job = np->pid;         // shell started a new command: new job
   else
     np->job = curproc->job;    // same command, same job
+  np->prog = curproc->prog;
   
   *np->tf = *curproc->tf;
 
